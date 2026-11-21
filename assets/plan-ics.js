@@ -77,6 +77,8 @@
   //     tz?: IANA zone}. The end's wall time uses the start's offset: an
   //     appointment that spans a DST change imports an hour short in Apple and
   //     Google Calendar (accepted, b45 S-L2); Outlook reads the VTIMEZONE.
+  var ALARMS = ['-P1D', '-PT1H'];
+
   function build(a) {
     var off = a.tz ? zoneOffset(a.tz, a.start.getTime()) : null;
     var zoned = off !== null;
@@ -101,6 +103,12 @@
     );
     if (a.description) lines.push('DESCRIPTION:' + esc(a.description));
     if (a.location) lines.push('LOCATION:' + esc(a.location));
+    // Two alerts, 24 hours and 1 hour before (Plan 1.0.12): the reminder a
+    // client without a Plan account gets from their own calendar.
+    ALARMS.forEach(function (t) {
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(a.summary),
+        'TRIGGER:' + t, 'END:VALARM');
+    });
     lines.push('END:VEVENT', 'END:VCALENDAR');
     return lines.map(fold).join('\r\n');
   }
